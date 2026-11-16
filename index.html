@@ -23,6 +23,16 @@
     var name = hash.slice(1);
     return (PAGES[name] ? name : "home") + ".html";
   }
+  // ページを再読み込みしたら、PC幅の飾りも元に戻す(登場の演出を最初から・ドラッグした位置もリセット)。
+  // 中のページは iframe なので、外枠のこの再読み込みを見て消しておく(pc-deco.js が読む値)
+  try {
+    var nav = performance.getEntriesByType("navigation")[0];
+    var reloaded = nav ? nav.type === "reload" : (performance.navigation && performance.navigation.type === 1);
+    if (reloaded) {
+      sessionStorage.removeItem("pcDecoIntro");
+      sessionStorage.removeItem("pcDecoPos");
+    }
+  } catch (e) {}
   frame.src = pageFor(location.hash) + location.search;
   // アドレスの # だけ書き換えられたとき(#about → #works など)も中のページを切り替える
   window.addEventListener("hashchange", function () {
