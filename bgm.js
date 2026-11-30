@@ -2,7 +2,7 @@
    ボタンは置かず自動で流す。ブラウザはページを開いただけでは音を出させないので、
    流せなかったときは最初のタップ・クリック・キー入力(中のページでのものも含む)で流し始める。 */
 (function () {
-  var SRC = "assets/bgm/old-chicago.m4a?v=2";
+  var SRC = "assets/bgm/old-chicago.m4a?v=3";
   var KEY = "bgmState";
 
   var audio = new Audio(SRC);
