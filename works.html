@@ -577,6 +577,65 @@
   }
   @media (hover: none) and (pointer: coarse) { .works-hint .hint-key { display: none; } } /* キーボードのないスマホでは dial だけ */
   @media (prefers-reduced-motion: reduce) { .works-hint-text { animation: none; } }
+
+  /* Reference の「Demo video」: ほかのリンクと同じ下線の文字。押すと動画を暗い背景の上で再生する */
+  .case-video-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-position: from-font;
+    cursor: pointer;
+  }
+  .case-video-link:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+  .case-video {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(30, 12, 6, 0.82);
+  }
+  .case-video.show { display: flex; animation: case-video-in 0.25s ease both; }
+  @keyframes case-video-in { from { opacity: 0; } }
+  .case-video-box { position: relative; display: flex; align-items: center; justify-content: center; }
+  .case-video video {
+    display: block;
+    max-width: min(92vw, 480px);
+    max-height: 86vh;
+    max-height: 86dvh;
+    border-radius: 14px;
+    background: #000;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+  .case-video.loading video { visibility: hidden; }
+  .case-video-status {
+    position: absolute;
+    margin: 0;
+    color: #fff;
+    font: 400 20px/1 "Bentham", serif;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .case-video:not(.loading) .case-video-status { display: none; }
+  .case-video-close {
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top));
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font: 400 28px/44px "Bentham", serif;
+    cursor: pointer;
+  }
+  .case-video-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -929,6 +988,88 @@
     var z = caseOverlay.clientWidth / 402;
     caseOverlay.querySelectorAll(".case").forEach(function (c) { c.style.zoom = z; });
   }
+
+  // ---------- デモ動画(Reference の「Demo video」) ----------
+  // 動画ファイルは暗号化して置いてあり、鍵はケースの中身(番号で暗号化)にだけ書いてある。
+  // 押したら読み込んで復号し、暗い背景の上で再生する
+  var videoBox = null, videoEl = null, videoStatus = null, videoFrom = null, videoUrls = {}, videoLoading = null;
+  function buildVideo() {
+    videoBox = document.createElement("div");
+    videoBox.className = "case-video";
+    videoBox.setAttribute("role", "dialog");
+    videoBox.setAttribute("aria-modal", "true");
+    videoBox.setAttribute("aria-label", "デモ動画");
+    videoBox.innerHTML = '<div class="case-video-box"><video playsinline controls preload="auto"></video>' +
+      '<p class="case-video-status" aria-live="polite"></p></div>' +
+      '<button type="button" class="case-video-close" aria-label="閉じる">&times;</button>';
+    document.body.appendChild(videoBox);
+    videoEl = videoBox.querySelector("video");
+    videoStatus = videoBox.querySelector(".case-video-status");
+    videoBox.addEventListener("click", function (e) {
+      if (e.target.closest(".case-video-close") || !e.target.closest("video")) closeVideo();
+    });
+    // Esc は動画だけを閉じる(ケースのページは閉じない)
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && videoBox.classList.contains("show")) { e.stopImmediatePropagation(); e.preventDefault(); closeVideo(); }
+    }, true);
+  }
+  function b64bytes(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function loadVideo(name, key) {
+    if (videoUrls[name]) return Promise.resolve(videoUrls[name]);
+    return fetch("assets/media/" + name + ".bin?v=1").then(function (r) {
+      if (!r.ok) throw new Error("load");
+      var total = +r.headers.get("Content-Length") || 0;
+      if (!r.body || !r.body.getReader || !total) return r.arrayBuffer();
+      // 読み込みの進み具合を出す
+      var reader = r.body.getReader(), got = 0, parts = [];
+      function pump() {
+        return reader.read().then(function (res) {
+          if (res.done) {
+            var all = new Uint8Array(got), o = 0;
+            parts.forEach(function (p) { all.set(p, o); o += p.length; });
+            return all.buffer;
+          }
+          parts.push(res.value); got += res.value.length;
+          if (videoLoading === name) videoStatus.textContent = "loading… " + Math.min(99, Math.round(got / total * 100)) + "%";
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (buf) {
+      return crypto.subtle.importKey("raw", b64bytes(key), "AES-GCM", false, ["decrypt"]).then(function (k) {
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(buf, 0, 12) }, k, new Uint8Array(buf, 12));
+      });
+    }).then(function (plain) {
+      videoUrls[name] = URL.createObjectURL(new Blob([plain], { type: "video/mp4" }));
+      return videoUrls[name];
+    });
+  }
+  function openVideo(btn) {
+    if (!videoBox) buildVideo();
+    var name = btn.dataset.video;
+    videoFrom = btn;
+    videoLoading = name;
+    videoBox.classList.add("show", "loading");
+    videoStatus.textContent = "loading…";
+    videoBox.querySelector(".case-video-close").focus({ preventScroll: true });
+    loadVideo(name, btn.dataset.key).then(function (url) {
+      if (videoLoading !== name || !videoBox.classList.contains("show")) return;
+      if (videoEl.getAttribute("src") !== url) videoEl.src = url;
+      videoBox.classList.remove("loading");
+      try { videoEl.currentTime = 0; } catch (err) {}
+      var p = videoEl.play();
+      if (p && p.catch) p.catch(function () {});
+    }, function () {
+      if (videoLoading === name) videoStatus.textContent = "could not load the video";
+    });
+  }
+  function closeVideo() {
+    if (!videoBox) return;
+    videoLoading = null;
+    videoEl.pause();
+    videoBox.classList.remove("show", "loading");
+    if (videoFrom && videoFrom.focus) videoFrom.focus({ preventScroll: true });
+  }
   function buildCases() {
     var cases = document.querySelectorAll("#worksSecret .case");
     if (!cases.length) return;
@@ -941,6 +1082,8 @@
     cases.forEach(function (c) { caseOverlay.appendChild(c); });
     caseOverlay.addEventListener("click", function (e) {
       if (e.target.closest(".case-back-btn")) { closeCase(); return; }
+      var vb = e.target.closest(".case-video-link");
+      if (vb) { openVideo(vb); return; }
       var tab = e.target.closest(".case-tab");
       if (tab && !tab.disabled && !tab.classList.contains("is-current")) switchCase(tab.dataset.tab, e.detail === 0);
     });
@@ -1589,6 +1732,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=55"></script>
+<script src="works-dial.js?v=56"></script>
 </body>
 </html>
