@@ -878,12 +878,12 @@
   // 名札の番号(no)とその中心(label)、店内の画像(1116×2000)での位置 [左, 上, 右, 下] と、
   // 開いたデザインでの扉の四隅(蝶番側の上・下、開く側の上・下)
   var LOCKERS = [
-    { no: "#01", caseId: "01", label: [781.5, 254.0], box: [667, 205, 887, 428], ht: [870, 213], hb: [871, 413], ft: [966, 154], fb: [967, 367] },
+    { no: "#01", caseId: "01", label: [781.5, 254.2], box: [667, 205, 887, 428], ht: [866, 212], hb: [866, 414], ft: [969, 157], fb: [971, 370] },
     { no: "#02", caseId: "02", dep: 2, label: [334.5, 476.1], box: [227, 429, 446, 746], ht: [429, 440], hb: [429, 735], ft: [490, 400], fb: [490, 713] },
-    { no: "#03", caseId: "03", label: [559.4, 476.1], box: [447, 429, 666, 746], ht: [650, 440], hb: [650, 735], ft: [700, 401], fb: [700, 713] },
-    { no: "#04", caseId: "04", label: [337.3, 789.8], box: [227, 747, 446, 961], ht: [430, 758], hb: [430, 950], ft: [493, 742], fb: [493, 946] },
-    { no: "#05", caseId: "05", label: [781.5, 789.8], box: [667, 747, 887, 961], ht: [871, 758], hb: [871, 949], ft: [960, 742], fb: [960, 951] },
-    { no: "#06", caseId: "06", label: [559.4, 1005.0], box: [447, 962, 666, 1176], ht: [650, 974], hb: [650, 1166], ft: [716, 969], fb: [717, 1172] }
+    { no: "#03", caseId: "03", label: [559.4, 476.4], box: [447, 429, 666, 746], ht: [644, 440], hb: [644, 736], ft: [736, 404], fb: [736, 706] },
+    { no: "#04", caseId: "04", label: [337.3, 790.3], box: [227, 747, 446, 961], ht: [419, 760], hb: [419, 951], ft: [500, 749], fb: [500, 951] },
+    { no: "#05", caseId: "05", label: [781.5, 790.3], box: [667, 747, 887, 961], ht: [868, 760], hb: [868, 951], ft: [971, 745], fb: [971, 951] },
+    { no: "#06", caseId: "06", label: [559.4, 1005.5], box: [447, 962, 666, 1176], ht: [644, 976], hb: [644, 1172], ft: [736, 972], fb: [737, 1170] }
   ];
   var OPEN_ANGLE = 113; // 開いたデザインの扉の角度(度)
   // 開いたデザインの5枚の扉(板の大きさで回したもの)から求めた、写真を撮ったカメラ(目の位置と距離。写真の px)
@@ -1531,10 +1531,10 @@
         if (!active(bx)) return;
         // 開ききって止まっている間は、開いたデザインそのもの(ぶら下がる札も入った)を描く。
         // 動いている間は札を消した壁を描き、動く札(.locker-hang)を上に重ねる(二重に見えないように)。
-        // #02 は右隣の #03 が閉じていると開いたデザインと合わないので、閉じたデザインから作った壁にして札を重ねる
-        var depClosed = bx.dep != null && bx.wsAlt && !active(boxes[bx.dep]);
-        var full = !depClosed && !bx.el.classList.contains("moving");
-        var wsImg = depClosed ? bx.wsAlt : full ? bx.ws : bx.wsMoving;
+        // 札の入っていない壁(#02 を足す前のデザインの箱)は、止まっていても動く札(.locker-hang)を見せる
+        // #02 の壁は #03 の手前で切る(#03 は前のデザインなので)。切ると札が入らないので、札は動く札で見せる
+        var full = bx.tagInWall && bx.dep == null && !bx.el.classList.contains("moving");
+        var wsImg = full ? bx.ws : bx.wsMoving;
         bx.el.classList.toggle("wall-full", full); // 札入りの壁を描くこの瞬間だけ、動く札を隠す
         if (bx.k > 0 && wsImg.complete) { // 扉の端に合わせて蝶番側から現れる壁の影(境目はぼかす)
           var w = wsImg.naturalWidth, h = wsImg.naturalHeight;
@@ -1546,7 +1546,9 @@
           tctx.fillStyle = g; tctx.fillRect(0, 0, w, h);
           tctx.globalCompositeOperation = "source-over";
           cctx.globalAlpha = Math.min(1, bx.k * 1.4);
-          cctx.drawImage(tmp, bx.wx, bx.wy);
+          // #02 の壁は #03 の箱にかかるので、#03 の手前までにする(#03 は前のデザインの部屋の画像のまま見せる)
+          var cw = bx.dep != null ? Math.max(0, Math.min(w, boxes[bx.dep].bx - bx.wx)) : w;
+          if (cw > 0) cctx.drawImage(tmp, 0, 0, cw, h, bx.wx, bx.wy, cw, h);
           cctx.globalAlpha = 1;
         }
       });
@@ -1729,7 +1731,7 @@
       else window.addEventListener("resize", function () { render(angle); });
       var cd = p.clean.dataset, wd = p.wallshadow.dataset;
       me = { el: box, img: p.clean, x: b[0] + +cd.x, y: b[1] + +cd.y, inside: p.inside, bx: b[0], by: b[1],
-             ws: p.wallshadow, wsMoving: p.wallclean || p.wallshadow, wsAlt: p.wallalt || null, dep: L.dep,
+             ws: p.wallshadow, wsMoving: p.wallclean || p.wallshadow, wsAlt: p.wallalt || null, dep: L.dep, tagInWall: !!p.wallclean,
              wx: b[0] + +wd.x, wy: b[1] + +wd.y, k: 0, reach: 0, shut: true, no: L.no, label: L.label };
       boxes.push(me);
       layer.appendChild(box);
@@ -1819,6 +1821,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=67"></script>
+<script src="works-dial.js?v=68"></script>
 </body>
 </html>
