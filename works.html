@@ -1639,7 +1639,7 @@
         } else {
           edge.style.visibility = "hidden";
         }
-        // 壁の影は開くにつれて濃く。ぶら下がる札は扉の端の同じ位置について動き、真横の前後(84〜92度)で扉の表の札と入れ替わる
+        // 壁の影は開くにつれて濃く。ぶら下がる札は扉の端の同じ位置について動き、真横(90度)で扉の表の札と入れ替わる
         // 影は扉の端が右へ出ていくのに合わせて、蝶番側から順に現れる(境目はぼかす)
         var k = Math.max(0, Math.min(1, (deg - 90) / (OPEN_ANGLE - 90)));
         if (me) {
@@ -1647,13 +1647,13 @@
           me.reach = ((q.ft[0] + q.fb[0]) / 2 - +p.wallshadow.dataset.x) + k * +p.wallshadow.dataset.w;
           queueDraw();
         }
-        var swap = Math.max(0, Math.min(1, (deg - 84) / 8));
+        var swap = deg >= 90 ? 1 : 0; // 真横になった瞬間に入れ替える(半透明で重ねると扉の横に札の残像が浮く)
         var endX = L.ft[0] - b[0] + (L.fb[0] - L.ft[0]) * hangAt, endY = L.ft[1] - b[1] + (L.fb[1] - L.ft[1]) * hangAt;
         var nowX = q.ft[0] + (q.fb[0] - q.ft[0]) * hangAt, nowY = q.ft[1] + (q.fb[1] - q.ft[1]) * hangAt;
         hang.style.visibility = swap > 0 ? "visible" : "hidden";
         hang.style.opacity = swap.toFixed(3);
         hang.style.transform = "translate(" + (nowX - endX).toFixed(2) + "px," + (nowY - endY).toFixed(2) + "px)";
-        tagEl.style.opacity = (1 - Math.max(0, Math.min(1, (deg - 84) / 6))).toFixed(3);
+        tagEl.style.opacity = deg < 90 ? "1" : "0";
         var shut = deg <= 0.01;
         panelEl.style.visibility = shut ? "hidden" : "";
         if (me && me.shut !== shut) { me.shut = shut; drawClean(); } // 板を隠すのと同じ瞬間に描き直す(1コマでも箱の中が見えないように)
