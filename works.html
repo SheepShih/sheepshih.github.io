@@ -237,6 +237,8 @@
   .locker-front, .locker-back { left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
   .locker-back { visibility: hidden; }
   .locker-under, .locker-wallshadow, .locker-hang { visibility: hidden; pointer-events: none; }
+  /* 開ききったら、ぶら下がる札は壁の画像(開いたデザインそのもの)が見せるので、動く札は隠す */
+  .locker.open:not(.moving):not(.keep-hang) .locker-hang { visibility: hidden !important; }
   .locker.open .locker-back { pointer-events: auto; } /* 開いた扉をタップしても閉じる */
   .locker-edge { /* 扉の厚み(開く側の縁)。真横を向くほど太く見える */
     left: 0;
@@ -1521,10 +1523,13 @@
         if (!bx.el.classList.contains("open") && !bx.el.classList.contains("moving")) return;
         if (bx.img.complete) cctx.drawImage(bx.img, bx.x, bx.y);
         if (bx.inside.complete) cctx.drawImage(bx.inside, bx.bx, bx.by);
-        if (bx.k > 0 && bx.ws.complete) { // 扉の端に合わせて蝶番側から現れる壁の影(境目はぼかす)
-          var w = bx.ws.naturalWidth, h = bx.ws.naturalHeight;
+        // 開ききって止まっている間は、開いたデザインそのもの(ぶら下がる札も入った)を描く。
+        // 動いている間は札を消した壁を描き、動く札(.locker-hang)を上に重ねる(二重に見えないように)
+        var wsImg = bx.el.classList.contains("moving") ? bx.wsMoving : bx.ws;
+        if (bx.k > 0 && wsImg.complete) { // 扉の端に合わせて蝶番側から現れる壁の影(境目はぼかす)
+          var w = wsImg.naturalWidth, h = wsImg.naturalHeight;
           tmp.width = w; tmp.height = h;
-          tctx.drawImage(bx.ws, 0, 0);
+          tctx.drawImage(wsImg, 0, 0);
           tctx.globalCompositeOperation = "destination-in";
           var g = tctx.createLinearGradient(bx.reach, 0, bx.reach + 28, 0);
           g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
@@ -1710,7 +1715,8 @@
       else window.addEventListener("resize", function () { render(angle); });
       var cd = p.clean.dataset, wd = p.wallshadow.dataset;
       me = { el: box, img: p.clean, x: b[0] + +cd.x, y: b[1] + +cd.y, inside: p.inside, bx: b[0], by: b[1],
-             ws: p.wallshadow, wx: b[0] + +wd.x, wy: b[1] + +wd.y, k: 0, reach: 0, no: L.no, label: L.label };
+             ws: p.wallshadow, wsMoving: p.wallclean || p.wallshadow, wx: b[0] + +wd.x, wy: b[1] + +wd.y, k: 0, reach: 0, no: L.no, label: L.label };
+      if (p.hang.dataset.keep) box.classList.add("keep-hang");
       boxes.push(me);
       layer.appendChild(box);
     });
@@ -1799,6 +1805,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=62"></script>
+<script src="works-dial.js?v=63"></script>
 </body>
 </html>
