@@ -228,6 +228,7 @@
     user-select: none;
   }
   .locker.open, .locker.moving { z-index: 1; }
+  .locker.over-next.open, .locker.over-next.moving { z-index: 2; } /* #02 の開いた扉は手前に出て #03 にかかるので、#03 の扉より前に描く */
   /* 閉じて止まっている間は部品を出さず、店内の画像そのものを見せる(部品とのわずかなずれが見えないように) */
   .locker:not(.open):not(.moving) .locker-px { visibility: hidden; }
   .locker:focus-visible { outline: 2px solid #fff6dc; outline-offset: 2px; }
@@ -1569,6 +1570,7 @@
       if (L.caseId) box.dataset.caseId = L.caseId;
       box.setAttribute("aria-label", "私書箱 " + L.no + (L.caseId ? "(開いて中をタップするとケーススタディ)" : ""));
       box.setAttribute("aria-expanded", "false");
+      if (L.dep != null) box.classList.add("over-next");
       box.style.left = pct(b[0], 1116);
       box.style.top = pct(b[1], 2000);
       box.style.width = pct(w, 1116);
