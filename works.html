@@ -384,6 +384,7 @@
   .case-overlay.is-entering .case-tab[data-tab="06"] { animation-delay: 0.35s; }
   .case-overlay.is-entering .case-top { animation: case-develop 2s ease 0.25s both; }
   .case-overlay.is-entering .case-content > .case-proj,
+  .case-overlay.is-entering .case-set:first-child > .case-proj,
   .case-overlay.is-entering .case-content > .case-meta { animation: case-develop 2s ease 0.55s both; }
   .case-overlay.is-entering .case-list,
   .case-overlay.is-entering .case-back { animation: case-fade 0.6s ease 1.2s both; } /* ファーストビューより下(スクロールで見える) */
@@ -493,6 +494,9 @@
   .case-list { display: flex; flex-direction: column; gap: 72px; }
   /* CASE 05: 担当外の仕事を番号つきで並べる(番号の下に Product / Theme / Press Release) */
   .case-list.case-proj-list { gap: 120px; }
+  /* CASE 05: 提案ごとのまとまり(番号の表 + 本文)。まとまりの間は 200px、中は 120px */
+  .case-sets { display: flex; flex-direction: column; gap: 200px; }
+  .case-set { display: flex; flex-direction: column; gap: 120px; }
   .case-proj { display: flex; flex-direction: column; gap: 8px; }
   .case .case-proj-no { font: italic 700 24px/1 var(--case-serif); } /* .case p のリセット(大きさ・太さを親から受け継ぐ)より強くする */
   .case-meta dd .case-meta-ja { font-family: var(--case-mincho); font-weight: 700; }
@@ -616,7 +620,34 @@
     background: #000;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   }
-  .case-video.loading video { visibility: hidden; }
+  .case-video.loading video, .case-video.loading .case-board { visibility: hidden; }
+  /* White board: 画像を縦に並べてスクロールで見る。タップで原寸(横にスクロール)と切り替え */
+  .case-video.is-board video { display: none; }
+  .case-video:not(.is-board) .case-board { display: none; }
+  .case-video.is-board { align-items: stretch; }
+  .case-video.is-board .case-video-box { width: 100%; height: 100%; }
+  .case-board {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: max(72px, env(safe-area-inset-top)) 16px 48px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .case-board img {
+    display: block;
+    width: min(100%, 1100px);
+    height: auto;
+    margin: 0 auto 24px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    cursor: zoom-in;
+  }
+  .case-board.zoom { text-align: left; }
+  .case-board.zoom img { width: auto; max-width: none; margin: 0 0 24px; cursor: zoom-out; }
   .case-video-status {
     position: absolute;
     margin: 0;
@@ -855,7 +886,7 @@
   // 開いたデザインの5枚の扉(板の大きさで回したもの)から求めた、写真を撮ったカメラ(目の位置と距離。写真の px)
   var CAMERA = { x: 300, y: 1100, d: 3000 };
   var THICK = 0.05;     // 扉の厚み(扉の幅に対する割合)
-  var OPEN_MS = 420, CLOSE_MS = 360;
+  var OPEN_MS = 290, CLOSE_MS = 250;
   // 名札の番号の文字(Figma: Bentham Regular 7px。店内の画像の px では 7 × 1116/402)
   var LABEL_FONT = '400 19.43px Bentham, serif', LABEL_COLOR = "#bf603c";
 
@@ -1004,15 +1035,26 @@
     videoBox.className = "case-video";
     videoBox.setAttribute("role", "dialog");
     videoBox.setAttribute("aria-modal", "true");
-    videoBox.setAttribute("aria-label", "デモ動画");
-    videoBox.innerHTML = '<div class="case-video-box"><video playsinline controls preload="auto"></video>' +
+    videoBox.setAttribute("aria-label", "デモ動画・ホワイトボード");
+    videoBox.innerHTML = '<div class="case-video-box"><video playsinline controls preload="auto"></video><div class="case-board"></div>' +
       '<p class="case-video-status" aria-live="polite"></p></div>' +
       '<button type="button" class="case-video-close" aria-label="閉じる">&times;</button>';
     document.body.appendChild(videoBox);
     videoEl = videoBox.querySelector("video");
     videoStatus = videoBox.querySelector(".case-video-status");
     videoBox.addEventListener("click", function (e) {
-      if (e.target.closest(".case-video-close") || !e.target.closest("video")) closeVideo();
+      var im = e.target.closest(".case-board img");
+      if (im) { // 画像のタップ: 全体表示 ⇄ 原寸
+        var bd = videoBox.querySelector(".case-board"), r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+        bd.classList.toggle("zoom");
+        if (bd.classList.contains("zoom")) {
+          var r2 = im.getBoundingClientRect();
+          bd.scrollLeft += r2.left + r2.width * fx - bd.clientWidth / 2;
+          bd.scrollTop += r2.top + r2.height * fy - bd.clientHeight / 2;
+        } else im.scrollIntoView({ block: "center" });
+        return;
+      }
+      if (e.target.closest(".case-video-close") || (!e.target.closest("video") && !e.target.closest(".case-board")) || e.target.classList.contains("case-board")) closeVideo();
     });
     // Esc は動画だけを閉じる(ケースのページは閉じない)
     window.addEventListener("keydown", function (e) {
@@ -1020,7 +1062,7 @@
     }, true);
   }
   function b64bytes(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-  function loadVideo(name, key) {
+  function loadVideo(name, key, type) {
     if (videoUrls[name]) return Promise.resolve(videoUrls[name]);
     return fetch("assets/media/" + name + ".bin?v=1").then(function (r) {
       if (!r.ok) throw new Error("load");
@@ -1046,7 +1088,7 @@
         return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(buf, 0, 12) }, k, new Uint8Array(buf, 12));
       });
     }).then(function (plain) {
-      videoUrls[name] = URL.createObjectURL(new Blob([plain], { type: "video/mp4" }));
+      videoUrls[name] = URL.createObjectURL(new Blob([plain], { type: type || "video/mp4" }));
       return videoUrls[name];
     });
   }
@@ -1055,6 +1097,7 @@
     var name = btn.dataset.video;
     videoFrom = btn;
     videoLoading = name;
+    videoBox.classList.remove("is-board");
     videoBox.classList.add("show", "loading");
     videoStatus.textContent = "loading…";
     videoBox.querySelector(".case-video-close").focus({ preventScroll: true });
@@ -1069,11 +1112,29 @@
       if (videoLoading === name) videoStatus.textContent = "could not load the video";
     });
   }
+  function openBoard(btn) {
+    if (!videoBox) buildVideo();
+    var items = btn.dataset.images.split(",").map(function (s) { var k = s.split(":"); return { name: k[0], key: k[1] }; });
+    var name = "board:" + items[0].name, bd = videoBox.querySelector(".case-board");
+    videoFrom = btn;
+    videoLoading = name;
+    bd.innerHTML = ""; bd.classList.remove("zoom"); bd.scrollTop = 0;
+    videoBox.classList.add("show", "loading", "is-board");
+    videoStatus.textContent = "loading…";
+    videoBox.querySelector(".case-video-close").focus({ preventScroll: true });
+    Promise.all(items.map(function (it) { return loadVideo(it.name, it.key, "image/webp"); })).then(function (urls) {
+      if (videoLoading !== name || !videoBox.classList.contains("show")) return;
+      urls.forEach(function (u) { var im = document.createElement("img"); im.src = u; im.alt = "White board"; bd.appendChild(im); });
+      videoBox.classList.remove("loading");
+    }, function () {
+      if (videoLoading === name) videoStatus.textContent = "could not load the board";
+    });
+  }
   function closeVideo() {
     if (!videoBox) return;
     videoLoading = null;
     videoEl.pause();
-    videoBox.classList.remove("show", "loading");
+    videoBox.classList.remove("show", "loading", "is-board");
     if (videoFrom && videoFrom.focus) videoFrom.focus({ preventScroll: true });
   }
   function buildCases() {
@@ -1089,7 +1150,7 @@
     caseOverlay.addEventListener("click", function (e) {
       if (e.target.closest(".case-back-btn")) { closeCase(); return; }
       var vb = e.target.closest(".case-video-link");
-      if (vb) { openVideo(vb); return; }
+      if (vb) { if (vb.dataset.images) openBoard(vb); else openVideo(vb); return; }
       var tab = e.target.closest(".case-tab");
       if (tab && !tab.disabled && !tab.classList.contains("is-current")) switchCase(tab.dataset.tab, e.detail === 0);
     });
@@ -1632,14 +1693,14 @@
               busy = false;
               box.classList.remove("moving");
             });
-          }, 60);
+          }, 30);
         } else {
           box.classList.remove("swing-open");
           box.classList.remove("turned");       // 鍵は閉め始めに戻しておく(閉まる扉の鍵が細く見えないように)
           animate(0, CLOSE_MS, easeIn, function () { // 扉が閉まる(加速してパタンと当たる)
             knock(380, 0.7, 0.09);
             restart(box, "swing-close");
-            setTimeout(function () { busy = false; }, 400);
+            setTimeout(function () { busy = false; }, 200);
             setTimeout(function () { if (!box.classList.contains("open")) box.classList.remove("moving"); }, 1150); // 札の揺れが収まってから
           });
         }
@@ -1738,6 +1799,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=60"></script>
+<script src="works-dial.js?v=62"></script>
 </body>
 </html>
