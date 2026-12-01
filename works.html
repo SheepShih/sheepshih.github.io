@@ -1528,6 +1528,17 @@
         if (bx.img.complete) cctx.drawImage(bx.img, bx.x, bx.y);
         if (bx.inside.complete && !bx.shut) cctx.drawImage(bx.inside, bx.bx, bx.by); // 閉じきった扉の板は隠すので、箱の中も描かない
       });
+      // #02 が開いて札が #03 の鍵の前に下がると鍵と札が二重に見えるので、#03 が閉じている間は #03 の鍵と札を消す(札が出てくるのに合わせて)
+      boxes.forEach(function (bx) {
+        if (bx.dep == null) return;
+        var nb = boxes[bx.dep], hide = active(bx) && nb.shut ? bx.swap : 0; // #03 が閉じきっている間(閉じた直後の揺れの間も)
+        nb.keyTag.forEach(function (el) { el.style.opacity = hide ? (1 - hide).toFixed(3) : ""; }); // 扉の層の鍵と札も一緒に(名札の番号は残す)
+        if (!hide || !nb.img.complete) return;
+        var kr = nb.keyRect, m = 6;
+        cctx.globalAlpha = bx.swap;
+        cctx.drawImage(nb.img, kr[0] - m, kr[1] - m, kr[2] + 2 * m, kr[3] + 2 * m, nb.x + kr[0] - m, nb.y + kr[1] - m, kr[2] + 2 * m, kr[3] + 2 * m);
+        cctx.globalAlpha = 1;
+      });
       boxes.forEach(function (bx) {
         if (!active(bx)) return;
         // 開ききって止まっている間は、開いたデザインそのもの(ぶら下がる札も入った)を描く。
@@ -1648,6 +1659,7 @@
           queueDraw();
         }
         var swap = Math.max(0, Math.min(1, (deg - 84) / 8));
+        if (me && me.swap !== swap) { me.swap = swap; queueDraw(); }
         var endX = L.ft[0] - b[0] + (L.fb[0] - L.ft[0]) * hangAt, endY = L.ft[1] - b[1] + (L.fb[1] - L.ft[1]) * hangAt;
         var nowX = q.ft[0] + (q.fb[0] - q.ft[0]) * hangAt, nowY = q.ft[1] + (q.fb[1] - q.ft[1]) * hangAt;
         hang.style.visibility = swap > 0 ? "visible" : "hidden";
@@ -1724,7 +1736,7 @@
             knock(380, 0.7, 0.09);
             restart(box, "swing-close");
             setTimeout(function () { busy = false; }, 200);
-            setTimeout(function () { if (!box.classList.contains("open")) box.classList.remove("moving"); }, 1150); // 札の揺れが収まってから
+            setTimeout(function () { if (!box.classList.contains("open")) { box.classList.remove("moving"); queueDraw(); } }, 1150); // 札の揺れが収まってから
           });
         }
       }
@@ -1733,7 +1745,7 @@
       else window.addEventListener("resize", function () { render(angle); });
       var cd = p.clean.dataset, wd = p.wallshadow.dataset;
       me = { el: box, img: p.clean, x: b[0] + +cd.x, y: b[1] + +cd.y, inside: p.inside, bx: b[0], by: b[1],
-             ws: p.wallshadow, wsMoving: p.wallclean || p.wallshadow, wsAlt: p.wallalt || null, dep: L.dep, tagInWall: !!p.wallclean,
+             ws: p.wallshadow, wsMoving: p.wallclean || p.wallshadow, wsAlt: p.wallalt || null, dep: L.dep, tagInWall: !!p.wallclean, swap: 0, keyTag: [box.querySelector(".locker-key"), box.querySelector(".locker-tag > span")], keyRect: [+key.x - +cd.x, +key.y - +cd.y, +key.w, +key.h],
              wx: b[0] + +wd.x, wy: b[1] + +wd.y, k: 0, reach: 0, shut: true, no: L.no, label: L.label };
       boxes.push(me);
       layer.appendChild(box);
