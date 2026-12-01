@@ -381,7 +381,9 @@
   .case-overlay.is-entering .case-tab[data-tab="03"] { animation-delay: 0.17s; }
   .case-overlay.is-entering .case-tab[data-tab="04"] { animation-delay: 0.23s; }
   .case-overlay.is-entering .case-tab[data-tab="05"] { animation-delay: 0.29s; }
+  .case-overlay.is-entering .case-tab[data-tab="06"] { animation-delay: 0.35s; }
   .case-overlay.is-entering .case-top { animation: case-develop 2s ease 0.25s both; }
+  .case-overlay.is-entering .case-content > .case-proj,
   .case-overlay.is-entering .case-content > .case-meta { animation: case-develop 2s ease 0.55s both; }
   .case-overlay.is-entering .case-list,
   .case-overlay.is-entering .case-back { animation: case-fade 0.6s ease 1.2s both; } /* ファーストビューより下(スクロールで見える) */
@@ -421,7 +423,8 @@
   .case[data-case="02"] { --case-bg: #d6e7f7; }
   .case[data-case="03"] { --case-bg: #ecd1cd; }
   .case[data-case="04"] { --case-bg: #d9e9de; }
-  .case[data-case="05"] { --case-bg: #eae1a7; }
+  .case[data-case="05"] { --case-bg: #cfc7d4; }
+  .case[data-case="06"] { --case-bg: #eae1a7; }
   .case h1, .case h2, .case h3, .case p, .case ul, .case dl, .case dd, .case dt { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
   .case-tabs { /* タブは帯の下にそろえる(上に 8px の余白)。スクロールしても上に固定 */
     position: -webkit-sticky;
@@ -445,7 +448,7 @@
   .case-tab { /* 下へ 1px はみ出させて、拡大・縮小したときにタブと本文の間に帯の色が線になって見えないようにする */
     position: absolute;
     bottom: -1px;
-    width: 86px;
+    width: 72px;
     height: 25px;
     padding-top: 3px;
     margin: 0;
@@ -462,11 +465,13 @@
   .case-tab[disabled] { cursor: default; }
   .case-tab.is-current { cursor: default; z-index: 10; } /* 開いているケースのタブが一番手前(ほかは近い順に重なる。JS) */
   .case-tab:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
-  .case-tab[data-tab="01"] { left: 0; background-image: url(assets/img/case-tab-01.svg?v=2); }
-  .case-tab[data-tab="02"] { left: 79px; background-image: url(assets/img/case-tab-02.svg?v=2); }
-  .case-tab[data-tab="03"] { left: 158px; background-image: url(assets/img/case-tab-03.svg?v=2); }
-  .case-tab[data-tab="04"] { left: 237px; background-image: url(assets/img/case-tab-04.svg?v=2); }
-  .case-tab[data-tab="05"] { left: 316px; background-image: url(assets/img/case-tab-05.svg?v=2); }
+  /* 6枚のタブ(Figma: 幅72、#02 だけ80。少しずつ重なる) */
+  .case-tab[data-tab="01"] { left: 0; background-image: url(assets/img/case-tab-01.svg?v=3); }
+  .case-tab[data-tab="02"] { left: 64px; width: 80px; background-image: url(assets/img/case-tab-02.svg?v=3); }
+  .case-tab[data-tab="03"] { left: 136px; background-image: url(assets/img/case-tab-03.svg?v=3); }
+  .case-tab[data-tab="04"] { left: 200px; background-image: url(assets/img/case-tab-04.svg?v=3); }
+  .case-tab[data-tab="05"] { left: 264px; background-image: url(assets/img/case-tab-05.svg?v=3); }
+  .case-tab[data-tab="06"] { left: 330px; background-image: url(assets/img/case-tab-06.svg?v=3); }
   .case-content { display: flex; flex-direction: column; gap: 120px; padding: 0 32px; }
   .case-top { display: flex; flex-direction: column; align-items: center; gap: 32px; }
   .case-title { display: flex; flex-direction: column; align-items: center; gap: 72px; font-family: var(--case-serif); font-weight: 700; line-height: 1; }
@@ -534,7 +539,7 @@
   @media (prefers-reduced-motion: reduce) {
     .case-overlay, .case-overlay .case { transition: none; }
     .case-overlay.is-entering .case-tabs, .case-overlay.is-entering .case-tab, .case-overlay.is-entering .case-top,
-    .case-overlay.is-entering .case-meta, .case-overlay.is-entering .case-list, .case-overlay.is-entering .case-back,
+    .case-overlay.is-entering .case-meta, .case-overlay.is-entering .case-proj, .case-overlay.is-entering .case-list, .case-overlay.is-entering .case-back,
     .case-overlay.is-switching .case-content, .case-overlay.is-switching .case-back { animation: none; }
   }
   .dial-status {
@@ -839,11 +844,12 @@
   // 名札の番号(no)とその中心(label)、店内の画像(1116×2000)での位置 [左, 上, 右, 下] と、
   // 開いたデザインでの扉の四隅(蝶番側の上・下、開く側の上・下)
   var LOCKERS = [
-    { no: "#01", caseId: "01", label: [781.5, 254.2], box: [667, 205, 887, 428], ht: [866, 212], hb: [866, 414], ft: [969, 157], fb: [971, 370] },
-    { no: "#02", caseId: "02", label: [559.4, 476.4], box: [447, 429, 666, 746], ht: [644, 440], hb: [644, 736], ft: [736, 404], fb: [736, 706] },
-    { no: "#03", caseId: "03", label: [337.3, 790.3], box: [227, 747, 446, 961], ht: [419, 760], hb: [419, 951], ft: [500, 749], fb: [500, 951] },
-    { no: "#04", caseId: "04", label: [781.5, 790.3], box: [667, 747, 887, 961], ht: [868, 760], hb: [868, 951], ft: [971, 745], fb: [971, 951] },
-    { no: "#05", caseId: "05", label: [559.4, 1005.5], box: [447, 962, 666, 1176], ht: [644, 976], hb: [644, 1172], ft: [736, 972], fb: [737, 1170] }
+    { no: "#01", caseId: "01", label: [781.5, 254.0], box: [667, 205, 887, 428], ht: [870, 213], hb: [871, 413], ft: [966, 154], fb: [967, 367] },
+    { no: "#02", caseId: "02", label: [334.5, 476.1], box: [227, 429, 446, 746], ht: [429, 440], hb: [429, 735], ft: [490, 400], fb: [490, 713] },
+    { no: "#03", caseId: "03", label: [559.4, 476.1], box: [447, 429, 666, 746], ht: [650, 440], hb: [650, 735], ft: [700, 401], fb: [700, 713] },
+    { no: "#04", caseId: "04", label: [337.3, 789.8], box: [227, 747, 446, 961], ht: [430, 758], hb: [430, 950], ft: [493, 742], fb: [493, 946] },
+    { no: "#05", caseId: "05", label: [781.5, 789.8], box: [667, 747, 887, 961], ht: [871, 758], hb: [871, 949], ft: [960, 742], fb: [960, 951] },
+    { no: "#06", caseId: "06", label: [559.4, 1005.0], box: [447, 962, 666, 1176], ht: [650, 974], hb: [650, 1166], ft: [716, 969], fb: [717, 1172] }
   ];
   var OPEN_ANGLE = 113; // 開いたデザインの扉の角度(度)
   // 開いたデザインの5枚の扉(板の大きさで回したもの)から求めた、写真を撮ったカメラ(目の位置と距離。写真の px)
@@ -1732,6 +1738,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=56"></script>
+<script src="works-dial.js?v=58"></script>
 </body>
 </html>
