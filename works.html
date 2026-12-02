@@ -656,6 +656,10 @@
     cursor: zoom-in;
   }
   .case-board img.is-tall { width: min(100%, 360px); } /* 縦長の画像(ページ構成図など)は細めに */
+  .case-board-row { display: flex; gap: 16px; width: min(100%, 1100px); margin: 0 auto 24px; }
+  .case-board-row img { width: calc(50% - 8px); min-width: 0; margin: 0; }
+  .case-board.zoom .case-board-row { width: max-content; margin: 0 0 24px; gap: 24px; }
+  .case-board.zoom .case-board-row img { width: auto; }
   .case-board.zoom { text-align: left; }
   .case-board.zoom img { width: auto; max-width: none; margin: 0 0 24px; cursor: zoom-out; }
   .case-video-status {
@@ -1124,7 +1128,7 @@
   }
   function openBoard(btn) {
     if (!videoBox) buildVideo();
-    var items = btn.dataset.images.split(",").map(function (s) { var k = s.split(":"); return { name: k[0], key: k[1] }; });
+    var items = btn.dataset.images.split(",").map(function (s) { var k = s.split(":"); return { name: k[0], key: k[1], pair: k[2] === "pair" }; });
     var name = "board:" + items[0].name, bd = videoBox.querySelector(".case-board");
     videoFrom = btn;
     videoLoading = name;
@@ -1134,7 +1138,15 @@
     videoBox.querySelector(".case-video-close").focus({ preventScroll: true });
     Promise.all(items.map(function (it) { return loadVideo(it.name, it.key, "image/webp"); })).then(function (urls) {
       if (videoLoading !== name || !videoBox.classList.contains("show")) return;
-      urls.forEach(function (u) { var im = document.createElement("img"); im.src = u; im.alt = "Think"; im.onload = function () { if (im.naturalHeight > im.naturalWidth * 1.5) im.classList.add("is-tall"); }; bd.appendChild(im); });
+      var row = null; // 「:pair」の付いた画像は 2 枚ずつ横に並べる
+      urls.forEach(function (u, i) {
+        var im = document.createElement("img"); im.src = u; im.alt = "Think";
+        im.onload = function () { if (im.naturalHeight > im.naturalWidth * 1.5) im.classList.add("is-tall"); };
+        if (items[i].pair) {
+          if (!row || row.children.length === 2) { row = document.createElement("div"); row.className = "case-board-row"; bd.appendChild(row); }
+          row.appendChild(im);
+        } else { row = null; bd.appendChild(im); }
+      });
       videoBox.classList.remove("loading");
     }, function () {
       if (videoLoading === name) videoStatus.textContent = "could not load the board";
@@ -1829,6 +1841,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=75"></script>
+<script src="works-dial.js?v=76"></script>
 </body>
 </html>
