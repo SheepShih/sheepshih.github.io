@@ -1074,7 +1074,7 @@
   function b64bytes(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   function loadVideo(name, key, type) {
     if (videoUrls[name]) return Promise.resolve(videoUrls[name]);
-    return fetch("assets/media/" + name + ".bin?v=2").then(function (r) {
+    return fetch("assets/media/" + name + ".bin?v=3").then(function (r) {
       if (!r.ok) throw new Error("load");
       var total = +r.headers.get("Content-Length") || 0;
       if (!r.body || !r.body.getReader || !total) return r.arrayBuffer();
@@ -1829,6 +1829,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=73"></script>
+<script src="works-dial.js?v=74"></script>
 </body>
 </html>
