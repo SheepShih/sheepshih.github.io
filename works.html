@@ -1140,7 +1140,7 @@
       if (videoLoading !== name || !videoBox.classList.contains("show")) return;
       var row = null; // 「:pair」の付いた画像は 2 枚ずつ横に並べる
       urls.forEach(function (u, i) {
-        var im = document.createElement("img"); im.src = u; im.alt = "Think";
+        var im = document.createElement("img"); im.src = u; im.alt = btn.textContent;
         im.onload = function () { if (im.naturalHeight > im.naturalWidth * 1.5) im.classList.add("is-tall"); };
         if (items[i].pair) {
           if (!row || row.children.length === 2) { row = document.createElement("div"); row.className = "case-board-row"; bd.appendChild(row); }
@@ -1841,6 +1841,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=76"></script>
+<script src="works-dial.js?v=77"></script>
 </body>
 </html>
