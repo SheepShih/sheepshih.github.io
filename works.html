@@ -538,7 +538,10 @@
   .case-step h3 span { display: block; font-family: var(--case-serif); font-weight: 700; }
   .case-step > p, .case-step > ul { align-self: stretch; }
   /* 本文が複数の段落に分かれているとき: 段落の間は空行ひとつ(23px)。flex の gap(16px)と二重にしない */
-  .case-text.case-step > .case-gap { margin-top: 7px; }
+  .case-step > .case-gap { margin-top: 7px; }
+  /* Process: ステップを1つの枠にまとめ、ステップの間は 48px */
+  .case-steps { display: flex; flex-direction: column; gap: 48px; }
+  .case-steps.case-steps-48 { padding: 48px 16px; } /* CASE 04 は上下 48px */
   /* 本文の下の「FROM THE DESK OF」メモ(CASE 01): スタンプ+サインの下に、ひとこと */
   .case-note { display: flex; flex-direction: column; gap: 16px; margin-top: 48px; }
   .case-desk { position: relative; height: 80px; }
@@ -1848,6 +1851,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=78"></script>
+<script src="works-dial.js?v=80"></script>
 </body>
 </html>
