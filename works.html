@@ -496,13 +496,18 @@
   .case-meta dd.case-meta-en { font: 700 24px/1 var(--case-serif); }
   .case-meta a { color: inherit; text-decoration: underline; text-underline-position: from-font; }
   .case-list { display: flex; flex-direction: column; gap: 72px; }
-  /* CASE 05: 担当外の仕事を番号つきで並べる(番号の下に Product / Theme / Press Release) */
+  /* CASE 05: 担当外の仕事を番号つきで並べる(番号と名前の下に Theme / Press Release) */
   .case-list.case-proj-list { gap: 120px; }
   /* CASE 05: 提案ごとのまとまり(番号の表 + 本文)。まとまりの間は 200px、中は 120px */
   .case-sets { display: flex; flex-direction: column; gap: 200px; }
   .case-set { display: flex; flex-direction: column; gap: 120px; }
-  .case-proj { display: flex; flex-direction: column; gap: 8px; }
-  .case .case-proj-no { font: italic 700 24px/1 var(--case-serif); } /* .case p のリセット(大きさ・太さを親から受け継ぐ)より強くする */
+  /* 番号と名前を中央に大きく置き、その下に Timeline / Theme などの行 */
+  .case-proj { display: flex; flex-direction: column; gap: 40px; }
+  .case-proj-head { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .case .case-proj-no { font: 700 13px/1 var(--case-serif); } /* .case p のリセット(大きさ・太さを親から受け継ぐ)より強くする */
+  .case .case-proj-title { font: 700 40px/1 var(--case-serif); text-align: center; }
+  .case .case-proj-title.is-wrap { line-height: 1.2; } /* 自然に折り返す長い名前だけ行間を少し広げる(Figma どおり) */
+  .case-proj .case-meta > div:first-child { gap: 12px; }
   .case-meta dd .case-meta-ja { font-family: var(--case-mincho); font-weight: 700; }
   .case-table-title {
     display: flex;
@@ -1823,6 +1828,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=71"></script>
+<script src="works-dial.js?v=72"></script>
 </body>
 </html>
