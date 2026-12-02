@@ -630,7 +630,7 @@
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   }
   .case-video.loading video, .case-video.loading .case-board { visibility: hidden; }
-  /* White board: 画像を縦に並べてスクロールで見る。タップで原寸(横にスクロール)と切り替え */
+  /* Think(旧 White board): 画像を縦に並べてスクロールで見る。タップで原寸(横にスクロール)と切り替え */
   .case-video.is-board video { display: none; }
   .case-video:not(.is-board) .case-board { display: none; }
   .case-video.is-board { align-items: stretch; }
@@ -655,6 +655,7 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     cursor: zoom-in;
   }
+  .case-board img.is-tall { width: min(100%, 360px); } /* 縦長の画像(ページ構成図など)は細めに */
   .case-board.zoom { text-align: left; }
   .case-board.zoom img { width: auto; max-width: none; margin: 0 0 24px; cursor: zoom-out; }
   .case-video-status {
@@ -1133,7 +1134,7 @@
     videoBox.querySelector(".case-video-close").focus({ preventScroll: true });
     Promise.all(items.map(function (it) { return loadVideo(it.name, it.key, "image/webp"); })).then(function (urls) {
       if (videoLoading !== name || !videoBox.classList.contains("show")) return;
-      urls.forEach(function (u) { var im = document.createElement("img"); im.src = u; im.alt = "White board"; bd.appendChild(im); });
+      urls.forEach(function (u) { var im = document.createElement("img"); im.src = u; im.alt = "Think"; im.onload = function () { if (im.naturalHeight > im.naturalWidth * 1.5) im.classList.add("is-tall"); }; bd.appendChild(im); });
       videoBox.classList.remove("loading");
     }, function () {
       if (videoLoading === name) videoStatus.textContent = "could not load the board";
@@ -1828,6 +1829,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=72"></script>
+<script src="works-dial.js?v=73"></script>
 </body>
 </html>
