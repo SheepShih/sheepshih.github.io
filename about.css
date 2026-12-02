@@ -377,7 +377,7 @@ body {
 /* 記事に重なる傾いた写真(5度回転・luminosity) */
 .col-tilt {
   position: absolute;
-  left: 280px; top: 1480px; width: 163px; height: 118px;
+  left: 280px; top: 1526px; width: 163px; height: 118px;
   object-fit: cover;
   transform: rotate(5deg);
   mix-blend-mode: luminosity;
