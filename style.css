@@ -13,7 +13,7 @@ html, body {
   margin: 0;
   padding: 0;
   background: var(--film-black);
-  font-family: "Poppins", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-family: "Hiragino Kaku Gothic ProN", sans-serif;
 }
 
 body { display: flex; justify-content: center; }
