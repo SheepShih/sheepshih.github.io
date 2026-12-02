@@ -117,7 +117,7 @@ body {
   top: 0;
   left: 0;
   width: 402px;
-  height: 4009px; /* ボタンが大きくなった分(8px)だけ下に伸ばす */
+  height: 4055px; /* 本文が伸びた分(46px)も下に伸ばす */
   background: var(--paper);
   transform-origin: top left;
 }
@@ -128,7 +128,7 @@ body {
 .back-top-btn {
   position: absolute;
   left: 50%;
-  top: 3946px;
+  top: 3992px;
   transform: translateX(-50%);
   z-index: 1; /* 人イラストの脚を上に重ねるため、ボタンは下の層に */
   background: var(--ink);
@@ -255,7 +255,7 @@ body {
   border-top: 2px solid var(--ink);
 }
 .rule-1 { top: 118px; }
-.rule-3 { top: 2486px; }
+.rule-3 { top: 2532px; }
 
 /* ---------- ポスター ---------- */
 .poster {
@@ -340,7 +340,7 @@ body {
   left: 266px;
   top: 1144px;
   width: 128px;
-  height: 416px;
+  height: 462px; /* 本文(article-2)の高さに合わせる */
   background: var(--paper-dark);
   padding: 12px 8px;
   display: flex;
@@ -368,7 +368,7 @@ body {
 .pr-collage {
   position: absolute;
   left: 8px;
-  top: 1640px;
+  top: 1686px;
   width: 386px;
   height: 716px; /* 画像(772×1432)と同じ比率。上下が切れないように */
   object-fit: cover;
@@ -387,7 +387,7 @@ body {
 .figure-point {
   position: absolute;
   right: 0;
-  top: 2295px;
+  top: 2341px;
   width: 103px;
   height: 194px;
   z-index: 2; /* Life timelineのタイトル下の線の上(前面)に脚を重ねる */
@@ -397,7 +397,7 @@ body {
 .headline-timeline {
   position: absolute;
   left: 8px;
-  top: 2426px;
+  top: 2472px;
   margin: 0;
   font-family: var(--font-head);
   font-weight: 400;
@@ -444,7 +444,7 @@ body {
 .figure-timeline {
   position: absolute;
   left: 155px;
-  top: 3733px;
+  top: 3779px;
   width: 107px;
   height: 225px;
   z-index: 2; /* 脚を「Back to the top」ボタンの上に重ねる */
@@ -487,7 +487,7 @@ body {
 .line-sticker {
   position: absolute;
   left: 202px;
-  top: 3627px;
+  top: 3673px;
   width: 186px;
   height: 86px;
 }
