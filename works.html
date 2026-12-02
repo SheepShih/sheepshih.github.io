@@ -494,7 +494,7 @@
   .case-meta dd small { font-size: 11px; }
   .case-meta dd small.case-meta-line { display: block; line-height: 17px; }
   .case-meta dd.case-meta-en { font: 700 24px/1 var(--case-serif); }
-  .case-meta a { color: inherit; text-decoration: underline; text-underline-position: from-font; }
+  .case-meta a, .case-note a { color: inherit; text-decoration: underline; text-underline-position: from-font; }
   .case-list { display: flex; flex-direction: column; gap: 72px; }
   /* CASE 05: 担当外の仕事を番号つきで並べる(番号と名前の下に Theme / Press Release) */
   .case-list.case-proj-list { gap: 120px; }
@@ -539,6 +539,13 @@
   .case-step > p, .case-step > ul { align-self: stretch; }
   /* 本文が複数の段落に分かれているとき: 段落の間は空行ひとつ(23px)。flex の gap(16px)と二重にしない */
   .case-text.case-step > .case-gap { margin-top: 7px; }
+  /* 本文の下の「FROM THE DESK OF」メモ(CASE 01): スタンプ+サインの下に、ひとこと */
+  .case-note { display: flex; flex-direction: column; gap: 16px; margin-top: 48px; }
+  .case-desk { position: relative; height: 80px; }
+  .case-desk img { position: absolute; top: 0; max-width: none; }
+  .case-desk-stamp { left: calc(50% - 75px); width: 150px; height: 75px; mix-blend-mode: hard-light; }
+  .case-desk-sign { left: calc(50% - 152px); width: 304px; height: 80px; }
+  .case .case-note-ref { margin-top: 7px; font-size: 10px; line-height: 18px; } /* 空行ひとつぶん(23px)あけて小さい文字 */
   .case-back-btn {
     padding: 0;
     border: 0;
@@ -1841,6 +1848,6 @@
   });
 })();
 </script>
-<script src="works-dial.js?v=77"></script>
+<script src="works-dial.js?v=78"></script>
 </body>
 </html>
