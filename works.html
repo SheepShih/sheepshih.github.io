@@ -665,7 +665,7 @@
     cursor: zoom-in;
   }
   .case-board img.is-tall { width: min(100%, 360px); } /* 縦長の画像(ページ構成図など)は細めに */
-  .case-board-row { display: flex; gap: 16px; width: min(100%, 1100px); margin: 0 auto 24px; }
+  .case-board-row { display: flex; justify-content: center; gap: 16px; width: min(100%, 1100px); margin: 0 auto 24px; } /* 縦長のスクショ2枚(CASE 01)も真ん中に寄せる */
   .case-board-row img { width: calc(50% - 8px); min-width: 0; margin: 0; }
   .case-board.zoom .case-board-row { width: max-content; margin: 0 0 24px; gap: 24px; }
   .case-board.zoom .case-board-row img { width: auto; }
