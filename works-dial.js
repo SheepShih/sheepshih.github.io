@@ -23,7 +23,7 @@
   var rotation = 0;
 
   var enc = null;
-  fetch("assets/works.enc.json?v=70").then(function (r) { return r.json(); }).then(function (d) {
+  fetch("assets/works.enc.json?v=71").then(function (r) { return r.json(); }).then(function (d) {
     enc = d;
     digitsNeeded = d.digits;
     renderDots();
@@ -177,6 +177,16 @@
       return crypto.subtle.deriveKey(
         { name: "PBKDF2", salt: b64(enc.salt), iterations: enc.iter, hash: "SHA-256" },
         base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    }).then(function (key) {
+      // 番号の鍵で、包まれた中身の鍵を順に開けてみる(番号は複数ありうる)
+      var list = enc.keys || [];
+      function tryAt(i) {
+        if (i >= list.length) return Promise.reject(new Error("wrong"));
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(list[i].iv) }, key, b64(list[i].wk))
+          .then(function (raw) { return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]); },
+                function () { return tryAt(i + 1); });
+      }
+      return enc.keys ? tryAt(0) : key;
     }).then(function (key) {
       return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(enc.iv) }, key, b64(enc.ct));
     }).then(function (plain) {
